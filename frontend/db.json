@@ -1,0 +1,34 @@
+{
+  "produse": [
+    {
+      "id": 1,
+      "titlu": "Fender Player Stratocaster",
+      "inStoc": true,
+      "departament": "Instrumente cu corzi"
+    },
+    {
+      "id": 2,
+      "titlu": "Sintetizator Korg Minilogue XD",
+      "inStoc": false,
+      "departament": "Clape & Sintetizatoare"
+    },
+    {
+      "id": 3,
+      "titlu": "Căști Audio-Technica ATH-M50x",
+      "inStoc": true,
+      "departament": "Accesorii & Audio"
+    },
+    {
+      "id": 4,
+      "titlu": "Chitară Acustică Taylor GS Mini",
+      "inStoc": true,
+      "departament": "Instrumente cu corzi"
+    },
+    {
+      "id": 5,
+      "titlu": "Microfon Shure SM7B",
+      "inStoc": false,
+      "departament": "Accesorii & Audio"
+    }
+  ]
+}

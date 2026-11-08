@@ -1,36 +1,37 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ProdusList from "./components/ProdusList.jsx";
-
-const PRODUSE_INITIALE = [
-  {
-    id: 1,
-    titlu: "Fender Player Stratocaster",
-    inStoc: true,
-    departament: "Instrumente cu corzi",
-  },
-  {
-    id: 2,
-    titlu: "Sintetizator Korg Minilogue XD",
-    inStoc: false,
-    departament: "Clape & Sintetizatoare",
-  },
-  {
-    id: 3,
-    titlu: "Căști Audio-Technica ATH-M50x",
-    inStoc: true,
-    departament: "Accesorii & Audio",
-  },
-];
+import { fetchProduse } from "./api.js";
 
 function temaInitiala() {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 export default function App() {
-  const [produse, setProduse] = useState(PRODUSE_INITIALE);
+  const [produse, setProduse] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [tema, setTema] = useState(temaInitiala);
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function load() {
+      try {
+        const data = await fetchProduse();
+        if (!ignore) setProduse(data);
+      } catch (err) {
+        if (!ignore) setError(err.message);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    }
+
+    load();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   function handleToggle(id) {
     setProduse((prev) =>
@@ -71,11 +72,22 @@ export default function App() {
       <main className="container">
         <section className="panel">
           <h2>Inventar produse</h2>
-          <ProdusList
-            produse={produse}
-            onToggle={handleToggle}
-            onDelete={handleDelete}
-          />
+          
+          {loading && <p className="info">Se încarcă produsele...</p>}
+          
+          {error && (
+            <p className="error">
+              Nu am putut încărca datele: {error}. Rulează <code>npm run api</code>?
+            </p>
+          )}
+
+          {!loading && !error && (
+            <ProdusList
+              produse={produse}
+              onToggle={handleToggle}
+              onDelete={handleDelete}
+            />
+          )}
         </section>
       </main>
 

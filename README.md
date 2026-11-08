@@ -67,6 +67,33 @@ The app now lives in `frontend/`, built with Vite. The data from stage 2 moved i
 | S5-R7 | no console warnings; README + AI log | [README.md](README.md), [ai-log/etapa-05.md](ai-log/etapa-05.md) | F12, Console |
 | S5-R8 | commit "Stage 5" pushed | [Link to commit](https://github.com/dianavulpe29/Magazin-de-muzica---gestiune-instrumente-muzicale-si-accesorii/commits/main) | commit history |
 
+## Stage 6: data from a mock API
+The list is served by json-server from db.json. The app fetches it on load and shows a loading state and an error state.
+
+# terminal 1 (API server)
+cd frontend
+npm run api
+
+# terminal 2 (Vite React app)
+cd frontend
+npm run dev
+
+http://localhost:3001
+http://localhost:5173
+
+
+## Stage 6 Verification Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S6-R1 | npm run api starts, route shows JSON | [package.json](https://github.com/dianavulpe29/Magazin-de-muzica---gestiune-instrumente-muzicale-si-accesorii/blob/main/frontend/package.json), [db.json](https://github.com/dianavulpe29/Magazin-de-muzica---gestiune-instrumente-muzicale-si-accesorii/blob/main/frontend/db.json) | open localhost:3001/produse |
+| S6-R2 | data no longer in React code | [App.jsx](https://github.com/dianavulpe29/Magazin-de-muzica---gestiune-instrumente-muzicale-si-accesorii/blob/main/frontend/src/App.jsx) | read |
+| S6-R3 | loading message while waiting | [App.jsx](https://github.com/dianavulpe29/Magazin-de-muzica---gestiune-instrumente-muzicale-si-accesorii/blob/main/frontend/src/App.jsx) | -delay 4000 |
+| S6-R4 | error message when API is down | [App.jsx](https://github.com/dianavulpe29/Magazin-de-muzica---gestiune-instrumente-muzicale-si-accesorii/blob/main/frontend/src/App.jsx) | stop npm run api, refresh |
+| S6-R5 | fetch only in api.js, URL from env | [api.js](https://github.com/dianavulpe29/Magazin-de-muzica---gestiune-instrumente-muzicale-si-accesorii/blob/main/frontend/src/api.js), [.env.example](https://github.com/dianavulpe29/Magazin-de-muzica---gestiune-instrumente-muzicale-si-accesorii/blob/main/frontend/.env.example) | search for fetch |
+| S6-R6 | README Stage 6 section + AI log | [README.md](README.md), [ai-log/etapa-06.md](ai-log/etapa-06.md) | read |
+| S6-R7 | commit "Stage 6" pushed | [Link to commit](https://github.com/dianavulpe29/Magazin-de-muzica---gestiune-instrumente-muzicale-si-accesorii/commits/main) | commit history |
+
 ## How to run
 ```bash
 cd frontend
@@ -79,4 +106,5 @@ npm run dev
 - [x] Stage 3: Vite and React project
 - [x] Stage 4: Components built from data
 - [x] Stage 5: local state and events
-- [ ] Stage 6: loading data from a mock API
+- [x] Stage 6: data from a mock API
+- [ ] Stage 7: form and validation
