@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import ProdusList from "./components/ProdusList.jsx";
-import { fetchProduse } from "./api.js";
+import ProdusForm from "./components/ProdusForm.jsx";
+import {
+  createProdus,
+  deleteProdus,
+  fetchProduse,
+  updateProdus,
+} from "./api.js";
 
 function temaInitiala() {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -33,14 +39,30 @@ export default function App() {
     };
   }, []);
 
-  function handleToggle(id) {
-    setProduse((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, inStoc: !p.inStoc } : p))
-    );
+  async function handleAdd(produsNou) {
+    const creat = await createProdus(produsNou);
+    setProduse((prev) => [...prev, creat]);
   }
 
-  function handleDelete(id) {
-    setProduse((prev) => prev.filter((p) => p.id !== id));
+  async function handleToggle(id) {
+    const produs = produse.find((p) => p.id === id);
+    if (!produs) return;
+
+    try {
+      const actualizat = await updateProdus(id, { inStoc: !produs.inStoc });
+      setProduse((prev) => prev.map((p) => (p.id === id ? actualizat : p)));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleDelete(id) {
+    try {
+      await deleteProdus(id);
+      setProduse((prev) => prev.filter((p) => p.id !== id));
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   function handleTema() {
@@ -71,17 +93,26 @@ export default function App() {
 
       <main className="container">
         <section className="panel">
+          <h2>Adaugă produs</h2>
+          <ProdusForm onAdd={handleAdd} />
+        </section>
+
+        <section className="panel">
           <h2>Inventar produse</h2>
-          
-          {loading && <p className="info">Se încarcă produsele...</p>}
-          
-          {error && (
-            <p className="error">
-              Nu am putut încărca datele: {error}. Rulează <code>npm run api</code>?
+
+          {loading && (
+            <p className="info" data-testid="loading">
+              Se încarcă produsele...
             </p>
           )}
 
-          {!loading && !error && (
+          {error && (
+            <p className="error" data-testid="error">
+              Nu am putut procesa cererea: {error}. Rulează <code>npm run api</code>?
+            </p>
+          )}
+
+          {!loading && (
             <ProdusList
               produse={produse}
               onToggle={handleToggle}

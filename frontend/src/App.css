@@ -1,380 +1,77 @@
-* {
-  box-sizing: border-box;
+/* Etapa 7: Layout pe doua coloane (Formular stanga, Lista dreapta) */
+.container {
+  max-width: 1120px;
+  margin: 24px auto 40px auto;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 24px;
+  align-items: start;
 }
 
-/* Culori implicite pentru Tema Luminoasa */
-:root {
-  --bg: #f6f5fb;
-  --card: #ffffff;
-  --card-hover: #faf9ff;
-  --text: #191629;
-  --muted: #6e6888;
-  --border: #e3dff2;
-  --accent: #7b61c9;
-  --accent-dark: #6347b5;
-  --accent-soft: #7b61c9;
-  --accent-tint: #f3efff;
-  --glow: rgba(123, 97, 201, 0.12);
-
-  --badge-corzi: #8b5cf6;
-  --badge-clape: #0284c7;
-  --badge-accesorii: #059669;
-}
-
-/* Selector explicit pentru Tema Luminoasa aleasa din buton */
-:root[data-theme="light"] {
-  --bg: #f6f5fb;
-  --card: #ffffff;
-  --card-hover: #faf9ff;
-  --text: #191629;
-  --muted: #6e6888;
-  --border: #e3dff2;
-  --accent-soft: #7b61c9;
-  --accent-tint: #f3efff;
-
-  --badge-corzi: #8b5cf6;
-  --badge-clape: #0284c7;
-  --badge-accesorii: #059669;
-}
-
-/* Suport pentru Tema Sistemului (Etapa 1 + S1-R7) */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0e0d15;
-    --card: #181525;
-    --card-hover: #221d36;
-    --text: #f4f3fa;
-    --muted: #8c86a3;
-    --border: #2c2642;
-    --accent-soft: #a78bfa;
-    --accent-tint: #231c38;
-
-    --badge-corzi: #a78bfa;
-    --badge-clape: #38bdf8;
-    --badge-accesorii: #34d399;
+@media (max-width: 768px) {
+  .container {
+    grid-template-columns: 1fr;
   }
 }
 
-/* Selector explicit pentru Tema Intunecata aleasa din buton (Etapa 5) */
-:root[data-theme="dark"] {
-  --bg: #0e0d15;
-  --card: #181525;
-  --card-hover: #221d36;
-  --text: #f4f3fa;
-  --muted: #8c86a3;
-  --border: #2c2642;
-  --accent-soft: #a78bfa;
-  --accent-tint: #231c38;
-
-  --badge-corzi: #a78bfa;
-  --badge-clape: #38bdf8;
-  --badge-accesorii: #34d399;
-}
-
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: var(--bg);
-  color: var(--text);
-  line-height: 1.5;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-.app-header {
-  position: relative;
-  background: var(--accent);
-  color: #ffffff;
-  padding: 38px 20px;
-  text-align: center;
-  box-shadow: 0 4px 20px rgba(123, 97, 201, 0.25);
-}
-
-.app-header h1 {
-  margin: 0 0 6px 0;
-  font-size: 1.8rem;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  font-weight: 800;
-}
-
-.app-header p {
-  margin: 4px 0;
-  font-size: 0.95rem;
-  opacity: 0.95;
-}
-
-.app-count {
-  display: inline-block;
-  margin-top: 10px !important;
-  padding: 5px 16px;
-  background: rgba(255, 255, 255, 0.18);
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-  backdrop-filter: blur(4px);
-}
-
-.theme-toggle {
-  position: absolute;
-  top: 14px;
-  right: 16px;
-  padding: 6px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 8px;
-  background: transparent;
-  color: #ffffff;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.theme-toggle:hover {
-  background: rgba(255, 255, 255, 0.15);
-}
-
-.container {
-  max-width: 960px;
-  margin: 24px auto 40px auto;
-  padding: 0 12px;
+/* Stiluri formular controlat */
+.task-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
 }
 
-.panel {
-  background-color: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 20px 16px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
-}
-
-.panel h2 {
-  margin: 0 0 16px 0;
-  font-size: 1.05rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.panel h2::before {
-  content: "";
-  display: inline-block;
-  width: 5px;
-  height: 16px;
-  background-color: var(--accent);
-  border-radius: 3px;
-}
-
-.item-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.item-card {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  transition: all 0.2s ease;
-  width: 100%;
-}
-
-.item-card::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background-color: var(--accent);
-  border-top-left-radius: 12px;
-  border-bottom-left-radius: 12px;
-}
-
-.item-card:hover {
-  background-color: var(--card-hover);
-  border-color: var(--accent);
-  box-shadow: 0 4px 14px var(--glow);
-}
-
-.task-main {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  cursor: pointer;
-  flex: 1;
-  min-width: 0;
-}
-
-.task-main input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  margin-top: 3px;
-  accent-color: var(--accent);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.card-details {
+.task-form label {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-width: 0;
-}
-
-.card-details h3 {
-  margin: 0;
-  font-size: 0.98rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  word-break: break-word;
+  color: var(--text);
 }
 
-.badge {
-  align-self: flex-start;
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-}
-
-.badge-corzi {
-  background: rgba(167, 139, 250, 0.15);
-  color: var(--badge-corzi);
-  border: 1px solid rgba(167, 139, 250, 0.35);
-}
-
-.badge-clape {
-  background: rgba(56, 189, 248, 0.15);
-  color: var(--badge-clape);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-}
-
-.badge-accesorii {
-  background: rgba(52, 211, 153, 0.15);
-  color: var(--badge-accesorii);
-  border: 1px solid rgba(52, 211, 153, 0.35);
-}
-
-.card-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.status {
-  padding: 4px 10px;
-  background: var(--accent-tint);
+.task-form input[type="text"],
+.task-form select {
+  padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--accent-soft);
-  white-space: nowrap;
-}
-
-.btn-danger {
-  border: 1px solid #ef4444;
-  background: transparent;
-  color: #ef4444;
-  border-radius: 8px;
-  padding: 5px 10px;
+  background-color: var(--bg);
+  color: var(--text);
   font: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
+  font-size: 0.92rem;
+  transition: border-color 0.2s ease;
 }
 
-.btn-danger:hover {
-  background: #ef4444;
-  color: #ffffff;
+.task-form input[type="text"]:focus,
+.task-form select:focus {
+  border-color: var(--accent);
+  outline: none;
 }
 
-.item-card.done {
-  opacity: 0.55;
+.task-form input[aria-invalid="true"] {
+  border-color: #ef4444;
 }
 
-.item-card.done::before {
-  background-color: var(--muted);
-}
-
-.item-card.done h3 {
-  text-decoration: line-through;
-  color: var(--muted);
-}
-
-.item-card.done .status {
-  color: var(--muted);
-  border-style: dashed;
-}
-
-.empty {
-  color: var(--muted);
-  font-style: italic;
-  text-align: center;
-  padding: 20px;
-}
-
-.app-footer {
-  text-align: center;
-  padding: 20px;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-@media (max-width: 500px) {
-  .item-card {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .card-actions {
-    justify-content: space-between;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--border);
-  }
-}
-
-/* Etapa 6: Stari de incarcare si de eroare */
-.info {
-  color: var(--muted);
-  font-style: italic;
-  padding: 12px 0;
-}
-
-.error {
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+.task-form button[type="submit"] {
+  margin-top: 4px;
+  padding: 10px 16px;
+  border: none;
   border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 0.9rem;
+  background-color: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.task-form button[type="submit"]:hover:not(:disabled) {
+  background-color: var(--accent-dark);
+}
+
+.task-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }

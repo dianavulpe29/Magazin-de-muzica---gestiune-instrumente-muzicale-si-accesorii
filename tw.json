@@ -1,0 +1,8 @@
+{
+  "resource": "produse",
+  "title": "titlu",
+  "done": "inStoc",
+  "sample": {
+    "departament": "Instrumente cu corzi"
+  }
+}

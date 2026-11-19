@@ -1,8 +1,12 @@
 import ProdusCard from "./ProdusCard.jsx";
 
 export default function ProdusList({ produse, onToggle, onDelete }) {
-  if (!produse || produse.length === 0) {
-    return <p className="empty">Nu există niciun produs în inventar.</p>;
+  if (produse.length === 0) {
+    return (
+      <p className="empty" data-testid="empty">
+        Nu există niciun produs în inventar.
+      </p>
+    );
   }
 
   return (
