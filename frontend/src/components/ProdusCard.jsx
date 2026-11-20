@@ -1,33 +1,40 @@
-const CLASE_DEPARTAMENT = {
-  "Instrumente cu corzi": "badge-corzi",
-  "Clape & Sintetizatoare": "badge-clape",
-  "Accesorii & Audio": "badge-accesorii",
-};
+import { Link } from "react-router-dom";
+import { CLASE_DEPARTAMENT } from "../constants.js";
+import styles from "./ProdusCard.module.css";
 
 export default function ProdusCard({ produs, onToggle, onDelete }) {
   const badgeClass = CLASE_DEPARTAMENT[produs.departament] || "badge-corzi";
 
   return (
     <li
-      className={!produs.inStoc ? "item-card done" : "item-card"}
+      className={!produs.inStoc ? `${styles.card} ${styles.done}` : styles.card}
       data-testid="item"
       data-id={produs.id}
     >
-      <label className="task-main">
+      <div className={styles.main}>
         <input
           type="checkbox"
           checked={produs.inStoc}
           onChange={() => onToggle(produs.id)}
+          aria-label={`Marchează ${produs.titlu}`}
           data-testid="item-toggle"
         />
-        <div className="card-details">
-          <h3 data-testid="item-title">{produs.titlu}</h3>
+        <div className={styles.details}>
+          <Link
+            to={`/produse/${produs.id}`}
+            className={styles.title}
+            data-testid="item-link"
+          >
+            {produs.titlu}
+          </Link>
           <span className={`badge ${badgeClass}`}>{produs.departament}</span>
         </div>
-      </label>
+      </div>
 
-      <div className="card-actions">
-        <span className="status">{produs.inStoc ? "În stoc" : "Indisponibil"}</span>
+      <div className={styles.actions}>
+        <span className={styles.status}>
+          {produs.inStoc ? "În stoc" : "Indisponibil"}
+        </span>
         <button
           type="button"
           className="btn-danger"

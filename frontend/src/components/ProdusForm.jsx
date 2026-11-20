@@ -1,10 +1,6 @@
 import { useState } from "react";
-
-const DEPARTAMENTE = [
-  "Instrumente cu corzi",
-  "Clape & Sintetizatoare",
-  "Accesorii & Audio",
-];
+import { DEPARTAMENTE } from "../constants.js";
+import styles from "./ProdusForm.module.css";
 
 const TITLU_MAX = 100;
 
@@ -49,7 +45,7 @@ export default function ProdusForm({ onAdd }) {
   }
 
   return (
-    <form className="task-form" onSubmit={handleSubmit} noValidate data-testid="form">
+    <form className={styles.form} onSubmit={handleSubmit} noValidate data-testid="form">
       <label>
         Denumire produs
         <input
@@ -84,7 +80,7 @@ export default function ProdusForm({ onAdd }) {
         </p>
       )}
 
-      <button type="submit" disabled={trimite} data-testid="form-submit">
+      <button type="submit" className="btn" disabled={trimite} data-testid="form-submit">
         {trimite ? "Se salvează..." : "Adaugă produs"}
       </button>
     </form>

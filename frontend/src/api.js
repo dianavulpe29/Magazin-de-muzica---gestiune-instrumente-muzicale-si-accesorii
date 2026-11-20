@@ -20,6 +20,10 @@ export function fetchProduse() {
   return request("/produse");
 }
 
+export function fetchProdus(id) {
+  return request(`/produse/${id}`);
+}
+
 export function createProdus(produs) {
   return request("/produse", {
     method: "POST",
