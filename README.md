@@ -128,6 +128,18 @@ Three pages behind React Router: the list, a detail page at `/produse/:id`, and 
 | S8-R7 | README Stage 8 section + AI log | [README.md](README.md), [ai-log/etapa-08.md](ai-log/etapa-08.md) | read |
 | S8-R8 | commit "Stage 8" pushed | [Link to commit](https://github.com/dianavulpe29/Magazin-de-muzica---gestiune-instrumente-muzicale-si-accesorii/commits/main) | commit history |
 
+
+## Stage 9: own backend
+`json-server` is gone. The API is an Express server in `backend/`, with REST routes, server-side validation, and CORS. Data is still kept in memory and resets on restart.
+
+## How to run
+```bash
+# terminal 1 (Backend Express, port 3001)
+cd backend && npm install && npm run dev
+
+# terminal 2 (Frontend Vite, port 5173)
+cd frontend && npm install && npm run dev
+
 ## How to run
 ```bash
 cd frontend
@@ -143,4 +155,6 @@ npm run dev
 - [x] Stage 6: data from a mock API
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
-- [ ] Stage 9: own backend with Express
+- [x] Stage 9: own backend with 
+- [ ] Stage 10: MariaDB and full CRUD
+Express
