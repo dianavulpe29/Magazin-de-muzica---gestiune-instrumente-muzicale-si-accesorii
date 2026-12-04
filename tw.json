@@ -1,8 +1,7 @@
 {
-  "resource": "produse",
-  "title": "titlu",
-  "done": "inStoc",
-  "sample": {
-    "departament": "Instrumente cu corzi"
+  "stage": 10,
+  "routes": {
+    "items": "produse",
+    "categories": "categorii"
   }
 }

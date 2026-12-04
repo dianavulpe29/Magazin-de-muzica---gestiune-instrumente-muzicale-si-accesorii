@@ -1,98 +1,165 @@
 import { useEffect, useState } from "react";
-import ProdusList from "../components/ProdusList.jsx";
-import ProdusForm from "../components/ProdusForm.jsx";
 import {
-  createProdus,
-  deleteProdus,
   fetchProduse,
+  fetchCategorii,
+  createProdus,
   updateProdus,
-} from "../api.js";
+  deleteProdus,
+} from "../api";
+import ProdusForm from "../components/ProdusForm";
+import ProdusCard from "../components/ProdusCard";
 import styles from "./ProdusePage.module.css";
 
 export default function ProdusePage() {
   const [produse, setProduse] = useState([]);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [eroareApi, setEroareApi] = useState("");
+  const [cautare, setCautare] = useState("");
+  const [filtruCategorie, setFiltruCategorie] = useState("");
 
   useEffect(() => {
-    let ignore = false;
-
-    async function load() {
-      try {
-        const data = await fetchProduse();
-        if (!ignore) setProduse(data);
-      } catch (err) {
-        if (!ignore) setError(err.message);
-      } finally {
-        if (!ignore) setLoading(false);
-      }
-    }
-
-    load();
-    return () => {
-      ignore = true;
-    };
+    fetchCategorii()
+      .then(setCategorii)
+      .catch(() => {});
   }, []);
 
-  async function handleAdd(produsNou) {
-    const creat = await createProdus(produsNou);
-    setProduse((prev) => [...prev, creat]);
-  }
+  useEffect(() => {
+    let activ = true;
+    setLoading(true);
+    setEroareApi("");
 
-  async function handleToggle(id) {
-    const produs = produse.find((p) => p.id === id);
-    if (!produs) return;
+    fetchProduse({ q: cautare, categorieId: filtruCategorie })
+      .then((data) => {
+        if (activ) setProduse(data);
+      })
+      .catch((err) => {
+        if (activ) {
+          setEroareApi(
+            `Nu am putut încărca produsele: ${err.message}. Verifică backend-ul și MariaDB.`
+          );
+        }
+      })
+      .finally(() => {
+        if (activ) setLoading(false);
+      });
 
+    return () => {
+      activ = false;
+    };
+  }, [cautare, filtruCategorie]);
+
+  async function adaugaProdus(nouProdus) {
+    setSubmitting(true);
+    setEroareApi("");
     try {
-      const actualizat = await updateProdus(id, { inStoc: !produs.inStoc });
-      setProduse((prev) => prev.map((p) => (p.id === id ? actualizat : p)));
-    } catch (err) {
-      setError(err.message);
+      const creat = await createProdus(nouProdus);
+      setProduse((prev) => [creat, ...prev]);
+    } finally {
+      setSubmitting(false);
     }
   }
 
-  async function handleDelete(id) {
+  async function comutaStoc(id) {
+    const tinta = produse.find((p) => p.id === id);
+    if (!tinta) return;
+
+    setEroareApi("");
+    try {
+      const actualizat = await updateProdus(id, { inStoc: !tinta.inStoc });
+      setProduse((prev) =>
+        prev.map((item) => (item.id === id ? actualizat : item))
+      );
+    } catch (err) {
+      setEroareApi(`Nu am putut actualiza stocul: ${err.message}`);
+    }
+  }
+
+  async function stergeProdus(id) {
+    setEroareApi("");
     try {
       await deleteProdus(id);
-      setProduse((prev) => prev.filter((p) => p.id !== id));
+      setProduse((prev) => prev.filter((item) => item.id !== id));
     } catch (err) {
-      setError(err.message);
+      setEroareApi(`Nu am putut șterge produsul: ${err.message}`);
     }
   }
 
-  const active = produse.filter((p) => p.inStoc).length;
+  const totalProduse = produse.length;
+  const inStocCount = produse.filter((p) => p.inStoc).length;
 
   return (
-    <div className={styles.grid}>
-      <section className="panel">
-        <h2>Adaugă produs</h2>
-        <ProdusForm onAdd={handleAdd} />
+    <div className={styles.layout}>
+      <section className={styles.panel}>
+        <ProdusForm
+          onAdd={adaugaProdus}
+          categorii={categorii}
+          disabled={submitting}
+        />
       </section>
 
-      <section className="panel">
-        <h2>Inventar produse</h2>
-        <p className={styles.summary}>
-          {produse.length} produse în evidență, dintre care {active} în stoc
-        </p>
+      <section className={styles.panel}>
+        <div className={styles.inventoryHeader}>
+          <div>
+            <h2 className={styles.sectionTitle}>Inventar produse</h2>
+            <p className={styles.summary}>
+              {totalProduse}{" "}
+              {totalProduse === 1 ? "produs în evidență" : "produse în evidență"}
+              , dintre care {inStocCount} în stoc
+            </p>
+          </div>
 
-        {loading && (
-          <p className="info" data-testid="loading">
-            Se încarcă produsele...
+          <div className={styles.filters}>
+            <input
+              type="search"
+              className={styles.searchInput}
+              placeholder="Caută după denumire..."
+              value={cautare}
+              onChange={(e) => setCautare(e.target.value)}
+              aria-label="Caută produse"
+            />
+            <select
+              className={styles.filterSelect}
+              value={filtruCategorie}
+              onChange={(e) => setFiltruCategorie(e.target.value)}
+              aria-label="Filtrează după brand"
+            >
+              <option value="">Toate brandurile</option>
+              {categorii.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.nume}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {eroareApi && (
+          <p className={styles.apiError} role="alert">
+            {eroareApi}
           </p>
         )}
 
-        {error && (
-          <p className="error" data-testid="error">
-            Nu am putut procesa cererea: {error}. Rulează <code>npm run api</code>?
+        {loading ? (
+          <p className={styles.emptyState}>Se încarcă produsele din MariaDB...</p>
+        ) : produse.length === 0 ? (
+          <p className={styles.emptyState}>
+            {cautare || filtruCategorie
+              ? "Niciun produs nu corespunde filtrării."
+              : "Nu există niciun produs în inventar."}
           </p>
-        )}
-
-        {!loading && (
-          <ProdusList
-            produse={produse}
-            onToggle={handleToggle}
-            onDelete={handleDelete}
-          />
+        ) : (
+          <div className={styles.list}>
+            {produse.map((produs) => (
+              <ProdusCard
+                key={produs.id}
+                produs={produs}
+                onToggle={comutaStoc}
+                onDelete={stergeProdus}
+              />
+            ))}
+          </div>
         )}
       </section>
     </div>

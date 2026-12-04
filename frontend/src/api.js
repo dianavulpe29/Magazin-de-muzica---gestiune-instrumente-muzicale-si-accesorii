@@ -1,46 +1,59 @@
-export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
 
-async function request(path, options = {}) {
-  const res = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
-  });
-
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.error || `Eroare server: ${res.status}`);
+async function parseJson(response) {
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || `Eroare server (${response.status})`);
   }
-
-  return res.status === 204 ? null : res.json();
+  return data;
 }
 
-export function fetchProduse() {
-  return request("/produse");
+export async function fetchCategorii() {
+  const response = await fetch(`${API_URL}/categorii`);
+  return parseJson(response);
 }
 
-export function fetchProdus(id) {
-  return request(`/produse/${id}`);
+export async function fetchProduse({ q = "", categorieId = "" } = {}) {
+  const params = new URLSearchParams();
+  if (q.trim()) params.set("q", q.trim());
+  if (categorieId) params.set("categorie_id", categorieId);
+
+  const queryString = params.toString();
+  const url = `${API_URL}/produse${queryString ? `?${queryString}` : ""}`;
+
+  const response = await fetch(url);
+  return parseJson(response);
 }
 
-export function createProdus(produs) {
-  return request("/produse", {
+export async function fetchProdusById(id) {
+  const response = await fetch(`${API_URL}/produse/${id}`);
+  return parseJson(response);
+}
+
+export async function createProdus(produs) {
+  const response = await fetch(`${API_URL}/produse`, {
     method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(produs),
   });
+  return parseJson(response);
 }
 
-export function updateProdus(id, changes) {
-  return request(`/produse/${id}`, {
+export async function updateProdus(id, payload) {
+  const response = await fetch(`${API_URL}/produse/${id}`, {
     method: "PATCH",
-    body: JSON.stringify(changes),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
   });
+  return parseJson(response);
 }
 
-export function deleteProdus(id) {
-  return request(`/produse/${id}`, {
+export async function deleteProdus(id) {
+  const response = await fetch(`${API_URL}/produse/${id}`, {
     method: "DELETE",
   });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.error || `Eroare la ștergere (${response.status})`);
+  }
 }

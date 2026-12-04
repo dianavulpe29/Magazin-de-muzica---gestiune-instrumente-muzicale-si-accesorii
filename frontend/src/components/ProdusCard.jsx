@@ -1,50 +1,54 @@
 import { Link } from "react-router-dom";
-import { CLASE_DEPARTAMENT } from "../constants.js";
 import styles from "./ProdusCard.module.css";
 
 export default function ProdusCard({ produs, onToggle, onDelete }) {
-  const badgeClass = CLASE_DEPARTAMENT[produs.departament] || "badge-corzi";
-
   return (
-    <li
-      className={!produs.inStoc ? `${styles.card} ${styles.done}` : styles.card}
-      data-testid="item"
-      data-id={produs.id}
+    <article
+      className={`${styles.card} ${!produs.inStoc ? styles.outOfStock : ""}`}
     >
-      <div className={styles.main}>
-        <input
-          type="checkbox"
-          checked={produs.inStoc}
-          onChange={() => onToggle(produs.id)}
-          aria-label={`Marchează ${produs.titlu}`}
-          data-testid="item-toggle"
-        />
-        <div className={styles.details}>
-          <Link
-            to={`/produse/${produs.id}`}
-            className={styles.title}
-            data-testid="item-link"
-          >
+      <div className={styles.info}>
+        <div className={styles.badges}>
+          <span className={styles.badge}>{produs.departament}</span>
+          {produs.categorie && (
+            <span className={styles.brandBadge}>{produs.categorie.nume}</span>
+          )}
+        </div>
+        <h3 className={styles.title}>
+          <Link to={`/produse/${produs.id}`} className={styles.titleLink}>
             {produs.titlu}
           </Link>
-          <span className={`badge ${badgeClass}`}>{produs.departament}</span>
-        </div>
+        </h3>
+        <span
+          className={`${styles.status} ${
+            produs.inStoc ? styles.statusIn : styles.statusOut
+          }`}
+        >
+          {produs.inStoc ? "● În stoc" : "○ Stoc epuizat"}
+        </span>
       </div>
 
       <div className={styles.actions}>
-        <span className={styles.status}>
-          {produs.inStoc ? "În stoc" : "Indisponibil"}
-        </span>
+        <Link
+          to={`/produse/${produs.id}`}
+          className={`${styles.actionBtn} ${styles.detailBtn}`}
+        >
+          Detalii / Editează
+        </Link>
         <button
           type="button"
-          className="btn-danger"
+          className={`${styles.actionBtn} ${styles.toggleBtn}`}
+          onClick={() => onToggle(produs.id)}
+        >
+          {produs.inStoc ? "Marchează epuizat" : "Readu în stoc"}
+        </button>
+        <button
+          type="button"
+          className={`${styles.actionBtn} ${styles.deleteBtn}`}
           onClick={() => onDelete(produs.id)}
-          aria-label={`Șterge ${produs.titlu}`}
-          data-testid="item-delete"
         >
           Șterge
         </button>
       </div>
-    </li>
+    </article>
   );
 }

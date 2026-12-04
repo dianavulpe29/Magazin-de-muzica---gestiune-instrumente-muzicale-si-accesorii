@@ -1,48 +1,61 @@
-export const DEPARTAMENTE = [
+export const DEPARTAMENTE_PERMISA = [
   "Instrumente cu corzi",
-  "Clape & Sintetizatoare",
-  "Accesorii & Audio",
+  "Clape și piane",
+  "Tobe și percuție",
+  "Audio și studio",
 ];
 
-const TITLU_MAX = 100;
+export function validareProdus(body) {
+  const { titlu, departament, inStoc, categorie_id } = body ?? {};
 
-export function valideazaProdus(body, { partial = false } = {}) {
-  const erori = [];
-  const date = {};
-
-  if (!partial || body.titlu !== undefined) {
-    if (typeof body.titlu !== "string" || body.titlu.trim() === "") {
-      erori.push("titlu este obligatoriu");
-    } else if (body.titlu.trim().length > TITLU_MAX) {
-      erori.push(`titlu are maximum ${TITLU_MAX} de caractere`);
-    } else {
-      date.titlu = body.titlu.trim();
-    }
+  if (typeof titlu !== "string" || titlu.trim().length < 2) {
+    return "Denumirea trebuie să conțină cel puțin 2 caractere.";
   }
 
-  if (!partial || body.departament !== undefined) {
-    const dep = body.departament ?? "Instrumente cu corzi";
-    if (!DEPARTAMENTE.includes(dep)) {
-      erori.push(`departament trebuie să fie unul din: ${DEPARTAMENTE.join(", ")}`);
-    } else {
-      date.departament = dep;
-    }
+  if (titlu.trim().length > 100) {
+    return "Denumirea nu poate depăși 100 de caractere.";
   }
 
-  if (body.inStoc !== undefined) {
-    if (typeof body.inStoc !== "boolean") {
-      erori.push("inStoc trebuie să fie true sau false");
-    } else {
-      date.inStoc = body.inStoc;
-    }
-  } else if (!partial) {
-    date.inStoc = false;
+  if (!DEPARTAMENTE_PERMISA.includes(departament)) {
+    return "Departamentul selectat nu este valid.";
   }
 
-  return { erori, date };
+  if (inStoc !== undefined && typeof inStoc !== "boolean") {
+    return "Câmpul inStoc trebuie să fie boolean.";
+  }
+
+  if (categorie_id !== undefined && categorie_id !== null && !Number.isInteger(Number(categorie_id))) {
+    return "Categoria selectată nu este validă.";
+  }
+
+  return null;
 }
 
-export function parseId(value) {
-  const id = Number(value);
-  return Number.isInteger(id) && id > 0 ? id : null;
+export function validareProdusPartial(body) {
+  if (!body || typeof body !== "object" || Object.keys(body).length === 0) {
+    return "Corpul cererii nu poate fi gol.";
+  }
+
+  if (body.titlu !== undefined) {
+    if (typeof body.titlu !== "string" || body.titlu.trim().length < 2) {
+      return "Denumirea trebuie să conțină cel puțin 2 caractere.";
+    }
+    if (body.titlu.trim().length > 100) {
+      return "Denumirea nu poate depăși 100 de caractere.";
+    }
+  }
+
+  if (body.departament !== undefined && !DEPARTAMENTE_PERMISA.includes(body.departament)) {
+    return "Departamentul selectat nu este valid.";
+  }
+
+  if (body.inStoc !== undefined && typeof body.inStoc !== "boolean") {
+    return "Câmpul inStoc trebuie să fie boolean.";
+  }
+
+  if (body.categorie_id !== undefined && body.categorie_id !== null && !Number.isInteger(Number(body.categorie_id))) {
+    return "Categoria selectată nu este validă.";
+  }
+
+  return null;
 }
