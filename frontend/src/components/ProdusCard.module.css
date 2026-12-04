@@ -1,103 +1,128 @@
 .card {
-  position: relative;
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  transition: all 0.2s ease;
-}
-
-.card::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background-color: var(--accent);
-  border-top-left-radius: 12px;
-  border-bottom-left-radius: 12px;
+  gap: 1rem;
+  padding: 1.15rem 1.25rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0.9rem;
+  transition: border-color 0.2s ease, transform 0.15s ease;
 }
 
 .card:hover {
-  background-color: var(--card-hover);
-  border-color: var(--accent);
-  box-shadow: 0 4px 14px var(--glow);
+  border-color: rgba(167, 139, 250, 0.35);
 }
 
-.main {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  flex: 1;
-  min-width: 0;
+.outOfStock {
+  opacity: 0.72;
 }
 
-.main input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  margin-top: 3px;
-  accent-color: var(--accent);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.details {
+.info {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-width: 0;
+  gap: 0.55rem;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+.brandBadge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(167, 139, 250, 0.18);
+  color: #c4b5fd;
+  border: 1px solid rgba(167, 139, 250, 0.35);
 }
 
 .title {
-  font-size: 0.98rem;
+  margin: 0;
+  font-size: 1.08rem;
   font-weight: 600;
-  color: var(--text);
-  text-decoration: none;
-  word-break: break-word;
 }
 
-.title:hover {
-  color: var(--accent);
-  text-decoration: underline;
+.titleLink {
+  color: #f8fafc;
+  text-decoration: none;
+}
+
+.titleLink:hover {
+  color: #c4b5fd;
+}
+
+.status {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.statusIn {
+  color: #4ade80;
+}
+
+.statusOut {
+  color: #f87171;
 }
 
 .actions {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 0.55rem;
 }
 
-.status {
-  padding: 4px 10px;
-  background: var(--accent-tint);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 0.78rem;
+.actionBtn {
+  padding: 0.48rem 0.85rem;
+  border-radius: 0.55rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  color: var(--accent-soft);
-  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s ease;
 }
 
-.done {
-  opacity: 0.6;
+.detailBtn {
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
-.done::before {
-  background-color: var(--muted);
+.detailBtn:hover {
+  background: rgba(255, 255, 255, 0.14);
 }
 
-.done .title {
-  text-decoration: line-through;
-  color: var(--muted);
+.toggleBtn {
+  background: rgba(139, 92, 246, 0.18);
+  color: #ddd6fe;
+  border-color: rgba(139, 92, 246, 0.35);
 }
 
-.done .status {
-  color: var(--muted);
-  border-style: dashed;
+.toggleBtn:hover {
+  background: rgba(139, 92, 246, 0.28);
+}
+
+.deleteBtn {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.deleteBtn:hover {
+  background: rgba(239, 68, 68, 0.25);
 }
