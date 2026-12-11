@@ -4,6 +4,8 @@ import { validareProdus, validareProdusPartial } from "../validation.js";
 
 const router = Router();
 
+// Regula de proprietate: fiecare interogare filtrează după req.user.id,
+// adică după id-ul din token, niciodată după un user_id trimis de client.
 const SELECT_PRODUS = `
   SELECT p.id, p.titlu, p.departament, p.inStoc, p.categorie_id,
          c.nume AS categorie_nume
@@ -25,8 +27,8 @@ function serializeazaProdus(row) {
 // GET /produse
 router.get("/", async (req, res) => {
   const { q, categorie_id } = req.query;
-  const conditions = [];
-  const params = [];
+  const conditions = ["p.user_id = ?"];
+  const params = [req.user.id];
 
   if (q && q.trim()) {
     conditions.push("(LOWER(p.titlu) LIKE ? OR LOWER(p.departament) LIKE ?)");
@@ -39,7 +41,7 @@ router.get("/", async (req, res) => {
     params.push(Number(categorie_id));
   }
 
-  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  const whereClause = `WHERE ${conditions.join(" AND ")}`;
   const [rows] = await pool.query(`${SELECT_PRODUS} ${whereClause} ORDER BY p.id DESC`, params);
 
   res.json(rows.map(serializeazaProdus));
@@ -48,7 +50,10 @@ router.get("/", async (req, res) => {
 // GET /produse/:id
 router.get("/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const [rows] = await pool.query(`${SELECT_PRODUS} WHERE p.id = ?`, [id]);
+  const [rows] = await pool.query(`${SELECT_PRODUS} WHERE p.id = ? AND p.user_id = ?`, [
+    id,
+    req.user.id,
+  ]);
 
   if (rows.length === 0) {
     return res.status(404).json({ error: "Produsul nu există" });
@@ -70,11 +75,14 @@ router.post("/", async (req, res) => {
   const categorieId = req.body.categorie_id ? Number(req.body.categorie_id) : null;
 
   const [result] = await pool.query(
-    "INSERT INTO produse (titlu, departament, inStoc, categorie_id) VALUES (?, ?, ?, ?)",
-    [titlu, departament, inStoc, categorieId]
+    "INSERT INTO produse (user_id, titlu, departament, inStoc, categorie_id) VALUES (?, ?, ?, ?, ?)",
+    [req.user.id, titlu, departament, inStoc, categorieId]
   );
 
-  const [rows] = await pool.query(`${SELECT_PRODUS} WHERE p.id = ?`, [result.insertId]);
+  const [rows] = await pool.query(`${SELECT_PRODUS} WHERE p.id = ? AND p.user_id = ?`, [
+    result.insertId,
+    req.user.id,
+  ]);
   res.status(201).json(serializeazaProdus(rows[0]));
 });
 
@@ -86,7 +94,10 @@ router.patch("/:id", async (req, res) => {
     return res.status(400).json({ error: eroare });
   }
 
-  const [existing] = await pool.query("SELECT id FROM produse WHERE id = ?", [id]);
+  const [existing] = await pool.query("SELECT id FROM produse WHERE id = ? AND user_id = ?", [
+    id,
+    req.user.id,
+  ]);
   if (existing.length === 0) {
     return res.status(404).json({ error: "Produsul nu există" });
   }
@@ -111,17 +122,23 @@ router.patch("/:id", async (req, res) => {
     values.push(req.body.categorie_id ? Number(req.body.categorie_id) : null);
   }
 
-  values.push(id);
-  await pool.query(`UPDATE produse SET ${fields.join(", ")} WHERE id = ?`, values);
+  values.push(id, req.user.id);
+  await pool.query(`UPDATE produse SET ${fields.join(", ")} WHERE id = ? AND user_id = ?`, values);
 
-  const [rows] = await pool.query(`${SELECT_PRODUS} WHERE p.id = ?`, [id]);
+  const [rows] = await pool.query(`${SELECT_PRODUS} WHERE p.id = ? AND p.user_id = ?`, [
+    id,
+    req.user.id,
+  ]);
   res.json(serializeazaProdus(rows[0]));
 });
 
 // DELETE /produse/:id
 router.delete("/:id", async (req, res) => {
   const id = Number(req.params.id);
-  const [result] = await pool.query("DELETE FROM produse WHERE id = ?", [id]);
+  const [result] = await pool.query("DELETE FROM produse WHERE id = ? AND user_id = ?", [
+    id,
+    req.user.id,
+  ]);
 
   if (result.affectedRows === 0) {
     return res.status(404).json({ error: "Produsul nu există" });

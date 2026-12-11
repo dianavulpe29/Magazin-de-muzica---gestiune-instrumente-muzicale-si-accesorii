@@ -132,6 +132,14 @@ Three pages behind React Router: the list, a detail page at `/produse/:id`, and 
 ## Stage 9: own backend
 `json-server` is gone. The API is an Express server in `backend/`, with REST routes, server-side validation, and CORS. Data is still kept in memory and resets on restart.
 
+## Stage 10: MariaDB and full CRUD
+Migrated persistence from in-memory storage to MariaDB running in Docker Compose, added the relational `categorii` table (brands) linked via foreign key to `produse`, and implemented full CRUD operations (`GET`, `POST`, `PATCH`, `DELETE`) with parameterized SQL queries.
+
+## Stage 11: authentication
+Register and login with hashed passwords (bcrypt) and JWT. Every product belongs to a user, and `user_id` always comes from the verified token (`req.user.id`), never from the request body. Demo accounts: `ana@zeedoshop.local` and `bogdan@zeedoshop.local`, password `parola123`.
+
+
+
 ## How to run
 ```bash
 # terminal 1 (Backend Express, port 3001)
@@ -156,5 +164,7 @@ npm run dev
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with 
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
 Express

@@ -1,59 +1,95 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
+export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
+const TOKEN_KEY = "zeedoshop_token";
 
-async function parseJson(response) {
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(data.error || `Eroare server (${response.status})`);
+export function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token) {
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
+}
+
+let onUnauthorized = () => {};
+export function setUnauthorizedHandler(fn) {
+  onUnauthorized = fn;
+}
+
+async function request(path, options = {}) {
+  const token = getToken();
+  const res = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
+    },
+  });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 401 && token && !path.startsWith("/auth/")) {
+      onUnauthorized();
+    }
+    throw new Error(body.error || `Eroare server (${res.status})`);
   }
-  return data;
+
+  return res.status === 204 ? null : res.json();
 }
 
-export async function fetchCategorii() {
-  const response = await fetch(`${API_URL}/categorii`);
-  return parseJson(response);
+// Autentificare
+export function login(email, parola) {
+  return request("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, parola }),
+  });
 }
 
-export async function fetchProduse({ q = "", categorieId = "" } = {}) {
+export function register(nume, email, parola) {
+  return request("/auth/register", {
+    method: "POST",
+    body: JSON.stringify({ nume, email, parola }),
+  });
+}
+
+export function fetchMe() {
+  return request("/auth/me");
+}
+
+// Categorii și produse
+export function fetchCategorii() {
+  return request("/categorii");
+}
+
+export function fetchProduse({ q = "", categorieId = "" } = {}) {
   const params = new URLSearchParams();
   if (q.trim()) params.set("q", q.trim());
   if (categorieId) params.set("categorie_id", categorieId);
 
   const queryString = params.toString();
-  const url = `${API_URL}/produse${queryString ? `?${queryString}` : ""}`;
-
-  const response = await fetch(url);
-  return parseJson(response);
+  return request(`/produse${queryString ? `?${queryString}` : ""}`);
 }
 
-export async function fetchProdusById(id) {
-  const response = await fetch(`${API_URL}/produse/${id}`);
-  return parseJson(response);
+export function fetchProdusById(id) {
+  return request(`/produse/${id}`);
 }
 
-export async function createProdus(produs) {
-  const response = await fetch(`${API_URL}/produse`, {
+export function createProdus(produs) {
+  return request("/produse", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(produs),
   });
-  return parseJson(response);
 }
 
-export async function updateProdus(id, payload) {
-  const response = await fetch(`${API_URL}/produse/${id}`, {
+export function updateProdus(id, payload) {
+  return request(`/produse/${id}`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  return parseJson(response);
 }
 
-export async function deleteProdus(id) {
-  const response = await fetch(`${API_URL}/produse/${id}`, {
+export function deleteProdus(id) {
+  return request(`/produse/${id}`, {
     method: "DELETE",
   });
-  if (!response.ok) {
-    const data = await response.json().catch(() => ({}));
-    throw new Error(data.error || `Eroare la ștergere (${response.status})`);
-  }
 }
